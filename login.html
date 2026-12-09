@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FOOD RESCUE - Login</title>
+    <style>
+        body {
+            background-color: lavender;
+            margin: 0;
+            font-family: Arial;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .box {
+            background: white;
+            width: 340px;
+            max-width: 90%;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px gray;
+            overflow: hidden;
+        }
+        .box h1 {
+            background-color: purple;
+            color: white;
+            margin: 0;
+            padding: 22px 15px;
+            font-size: 22px;
+            text-align: center;
+        }
+        .tabs { display: flex; }
+        .tabs button {
+            flex: 1;
+            padding: 14px;
+            font-size: 16px;
+            border: none;
+            background: #eee;
+            cursor: pointer;
+        }
+        .tabs button.active {
+            background: white;
+            color: purple;
+            font-weight: bold;
+            border-bottom: 3px solid purple;
+        }
+        form { padding: 20px; }
+        label { display: block; margin-top: 12px; font-size: 14px; }
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            margin-top: 5px;
+            font-size: 16px;
+            border: 1px solid gray;
+            border-radius: 4px;
+        }
+        input:focus { outline: 2px solid purple; }
+        .submit {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            background: purple;
+            color: white;
+            font-size: 17px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .submit:hover { background: indigo; }
+        .msg { margin-top: 14px; min-height: 18px; font-size: 14px; text-align: center; }
+        .error { color: crimson; }
+        .ok { color: green; }
+        .hidden { display: none; }
+        .roles { display: flex; gap: 10px; margin-top: 6px; }
+        .roles label {
+            flex: 1;
+            margin: 0;
+            padding: 10px 6px;
+            text-align: center;
+            border: 2px solid lightgray;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .roles input { display: none; }
+        .roles input:checked + span { color: purple; font-weight: bold; }
+        .roles label:has(input:checked) { border-color: purple; background: lavender; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>FOOD RESCUE 🍽️</h1>
+
+        <div class="tabs">
+            <button id="tabLogin" class="active" type="button">Login</button>
+            <button id="tabSignup" type="button">Sign up</button>
+        </div>
+
+        <!-- LOGIN -->
+        <form id="loginForm" autocomplete="on">
+            <label>I am a</label>
+            <div class="roles">
+                <label><input type="radio" name="loginRole" value="customer" checked><span>🛒 Customer</span></label>
+                <label><input type="radio" name="loginRole" value="supplier"><span>🚚 Supplier</span></label>
+            </div>
+
+            <label for="loginUser">Username</label>
+            <input id="loginUser" type="text" autocomplete="username" required>
+
+            <label for="loginPass">Password</label>
+            <input id="loginPass" type="password" autocomplete="current-password" required>
+
+            <button class="submit" type="submit">Login</button>
+            <div id="loginMsg" class="msg" role="alert"></div>
+        </form>
+
+        <!-- SIGN UP -->
+        <form id="signupForm" class="hidden" autocomplete="on">
+            <label>I am a</label>
+            <div class="roles">
+                <label><input type="radio" name="signRole" value="customer" checked><span>🛒 Customer</span></label>
+                <label><input type="radio" name="signRole" value="supplier"><span>🚚 Supplier</span></label>
+            </div>
+
+            <label for="signUser">Choose a username</label>
+            <input id="signUser" type="text" autocomplete="username" minlength="3" required>
+
+            <label for="signPass">Choose a password (min 6 characters)</label>
+            <input id="signPass" type="password" autocomplete="new-password" minlength="6" required>
+
+            <label for="signPass2">Confirm password</label>
+            <input id="signPass2" type="password" autocomplete="new-password" required>
+
+            <button class="submit" type="submit">Create account</button>
+            <div id="signMsg" class="msg" role="alert"></div>
+        </form>
+    </div>
+
+    <script>
+        var USERS_KEY = "foodRescueUsers";
+        var SESSION_KEY = "foodRescueSession";
+        var PAGES = { customer: "index.html", supplier: "supplier.html" };
+
+        function getSession() {
+            try { return JSON.parse(localStorage.getItem(SESSION_KEY)); }
+            catch (e) { return null; }
+        }
+        function getRole(name) {
+            return document.querySelector('input[name="' + name + '"]:checked').value;
+        }
+
+        // Already logged in? Go straight to the site.
+        var existing = getSession();
+        if (existing && existing.username) {
+            window.location.href = PAGES[existing.role] || PAGES.customer;
+        }
+
+        function getUsers() {
+            try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
+            catch (e) { return {}; }
+        }
+        function saveUsers(users) {
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+
+        // Passwords are stored as a hash, never as plain text.
+        async function hashPassword(text) {
+            if (window.crypto && crypto.subtle) {
+                var data = new TextEncoder().encode(text);
+                var buf = await crypto.subtle.digest("SHA-256", data);
+                return Array.from(new Uint8Array(buf))
+                    .map(function (b) { return b.toString(16).padStart(2, "0"); })
+                    .join("");
+            }
+            // Fallback if crypto.subtle is unavailable
+            var h = 5381;
+            for (var i = 0; i < text.length; i++) { h = ((h << 5) + h + text.charCodeAt(i)) | 0; }
+            return "fb" + h;
+        }
+
+        function show(el, text, ok) {
+            el.textContent = text;
+            el.className = "msg " + (ok ? "ok" : "error");
+        }
+
+        // Tabs
+        var loginForm = document.getElementById("loginForm");
+        var signupForm = document.getElementById("signupForm");
+        var tabLogin = document.getElementById("tabLogin");
+        var tabSignup = document.getElementById("tabSignup");
+
+        function showTab(which) {
+            var isLogin = which === "login";
+            loginForm.classList.toggle("hidden", !isLogin);
+            signupForm.classList.toggle("hidden", isLogin);
+            tabLogin.classList.toggle("active", isLogin);
+            tabSignup.classList.toggle("active", !isLogin);
+        }
+        tabLogin.onclick = function () { showTab("login"); };
+        tabSignup.onclick = function () { showTab("signup"); };
+
+        // Sign up
+        signupForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            var msg = document.getElementById("signMsg");
+            var user = document.getElementById("signUser").value.trim();
+            var pass = document.getElementById("signPass").value;
+            var pass2 = document.getElementById("signPass2").value;
+
+            if (user.length < 3) return show(msg, "Username must be at least 3 characters.", false);
+            if (pass.length < 6) return show(msg, "Password must be at least 6 characters.", false);
+            if (pass !== pass2) return show(msg, "Passwords do not match.", false);
+
+            var users = getUsers();
+            var key = user.toLowerCase();
+            if (users[key]) return show(msg, "That username is already taken.", false);
+
+            users[key] = { username: user, role: getRole("signRole"), password: await hashPassword(pass) };
+            saveUsers(users);
+
+            show(msg, "Account created! Please login.", true);
+            signupForm.reset();
+            document.getElementById("loginUser").value = user;
+            setTimeout(function () { showTab("login"); document.getElementById("loginPass").focus(); }, 900);
+        });
+
+        // Login
+        loginForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            var msg = document.getElementById("loginMsg");
+            var user = document.getElementById("loginUser").value.trim();
+            var pass = document.getElementById("loginPass").value;
+
+            var account = getUsers()[user.toLowerCase()];
+            if (!account) return show(msg, "No account found. Please sign up first.", false);
+
+            if (account.password !== await hashPassword(pass)) {
+                return show(msg, "Wrong password. Try again.", false);
+            }
+
+            var role = account.role || "customer";
+            if (role !== getRole("loginRole")) {
+                return show(msg, "This account is a " + role + " account. Select '" + role + "' above.", false);
+            }
+
+            localStorage.setItem(SESSION_KEY, JSON.stringify({ username: account.username, role: role }));
+            show(msg, "Login successful! Opening Food Rescue...", true);
+            setTimeout(function () { window.location.href = PAGES[role]; }, 500);
+        });
+    </script>
+</body>
+</html>

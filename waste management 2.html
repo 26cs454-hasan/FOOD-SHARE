@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>FOOD RESCUE - Save Food, Save Lives</title>
+
+    <style>
+
+        body {
+            background-color: lavender;
+	    margin: 0;
+            font-family: Arial;
+        }
+        #menuCheck {
+            display: none;
+        }
+        .menuButton {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            background-color: purple;
+            color: white;
+            padding: 12px 18px;
+            font-size: 22px;
+            cursor: pointer;
+            border-radius: 5px;
+            z-index: 1002;
+        }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100%;
+            background-color: white;
+            transform: translateX(-100%);
+            transition: 0.3s;
+            z-index: 1001;
+            text-align: left;
+        }
+        #menuCheck:checked ~ .sidebar {
+            transform: translateX(0);
+        }
+        .sidebar h2 {
+            background-color: purple;
+            color: white;
+            padding: 25px 15px;
+            margin: 0;
+        }
+        .sidebar a {
+            display: block;
+            padding: 18px;
+            text-decoration: none;
+            color: black;
+            font-size: 18px;
+            border-bottom: 1px solid lightgray;
+        }
+
+        .sidebar a:hover {
+            background-color: lavender;
+        }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+        }
+
+        #menuCheck:checked ~ .overlay {
+            display: block;
+        }
+        .content {
+            text-align: center;
+            padding: 20px;
+        }
+
+        table {
+            margin: auto;
+        }
+
+    </style>
+</head>
+
+<body>
+    <input type="checkbox" id="menuCheck">
+    <label for="menuCheck" class="menuButton">
+        ☰
+    </label>
+    <div class="sidebar">
+
+        <h2>FOOD RESCUE 🍽️</h2>
+
+        <a href="#home">🏠 HOME</a>
+
+        <a href="#food">🍕 BUY FOOD</a>
+
+        <a href="#charity">❤️ CHARITY</a>
+
+        <a href="#contact">📞 CONTACT US</a>
+
+    </div>
+    <label for="menuCheck" class="overlay"></label>
+    <div class="content">
+
+        <h1>FOOD RESCUE 🍽️</h1>
+
+        <h3>Save Food | Reduce Waste | Feed People</h3>
+
+        <hr>
+        <h2 id="home">WELCOME TO FOOD RESCUE!</h2>
+
+        <p>
+            Don't Waste Food! Someone Needs It.
+            <br>
+            Buy surplus restaurant food at affordable prices
+            and help us donate food to people in need.
+        </p>
+
+        <iframe
+            srcdoc="
+            <html>
+            <body bgcolor='white'>
+            <center>
+            <h2>OUR FOOD RESCUE MISSION</h2>
+            <p>We collect extra food from restaurants
+            and sell it at reduced prices.</p>
+            <p>The remaining eligible food is donated
+            to charities and needy people.</p>
+            </center>
+            </body>
+            </html>"
+            width="600"
+            height="180"
+            title="Mission">
+        </iframe>
+
+        <br><br>
+
+        <img src="C:\Users\rmoha\Downloads\rescue.jpg"
+             width="400"
+             height="250"
+             alt="Food Rescue">
+
+        <hr>
+        <h2 id="food">AVAILABLE FOOD 🍕</h2>
+
+        <table border="2" cellpadding="10">
+
+            <tr>
+                <th>FOOD IMAGE</th>
+                <th>FOOD NAME</th>
+                <th>ORIGINAL PRICE</th>
+                <th>OFFER PRICE</th>
+                <th>ORDER</th>
+            </tr>
+
+            <tr>
+                <td>
+                    <img src="C:\Users\rmoha\Downloads\download.jpg"
+                         width="120"
+                         height="100">
+                </td>
+
+                <td>Chicken Biryani</td>
+                <td>Rs.200</td>
+                <td>Rs.50</td>
+
+                <td>
+                    <a href="#food">ORDER NOW</a>
+                </td>
+            </tr>
+
+            <tr>
+                <td>
+                    <img src="C:\Users\rmoha\Downloads\images (1).jpg"
+                         width="120"
+                         height="100"
+                         alt="Pizza">
+                </td>
+
+                <td>Pizza</td>
+                <td>Rs.250</td>
+                <td>Rs.65</td>
+
+                <td>
+                    <a href="#food">ORDER NOW</a>
+                </td>
+            </tr>
+
+            <tr>
+                <td>
+                    <img src="C:\Users\rmoha\Downloads\burger.jpg"
+                         width="120"
+                         height="100">
+                </td>
+
+                <td>Burger</td>
+                <td>Rs.150</td>
+                <td>Rs.40</td>
+
+                <td>
+                    <a href="#food">ORDER NOW</a>
+                </td>
+            </tr>
+
+        </table>
+
+        <hr>
+        <h2>FOOD ORDER INFORMATION</h2>
+
+        <iframe
+            srcdoc="
+            <html>
+            <body bgcolor='white'>
+            <center>
+            <h2>ORDER YOUR FAVOURITE FOOD!</h2>
+            <p>Select your favourite food from our available menu.</p>
+            <p>Enjoy affordable food and help reduce food waste.</p>
+            </center>
+            </body>
+            </html>"
+            width="600"
+            height="150"
+            title="Food ordering information">
+        </iframe>
+
+        <hr>
+        <h2 id="charity">
+            HELP PEOPLE THROUGH CHARITY ❤️
+        </h2>
+
+        <p>
+            Your contribution can help provide food
+            to people who cannot afford it.
+        </p>
+
+        <img src="C:\Users\rmoha\Downloads\charity.jpg"
+             width="300"
+             height="200"
+             alt="Food Charity">
+
+        <br><br>
+
+        <a href="https://example.com/charity"
+           target="_blank">
+            DONATE NOW
+        </a>
+
+        <br><br>
+
+        <iframe
+            srcdoc="
+            <html>
+            <body bgcolor='white'>
+            <center>
+            <h2>SHARE FOOD, SPREAD HAPPINESS!</h2>
+            <p>Your small contribution can make a big difference.</p>
+            <p>Let's work together to stop food waste.</p>
+            </center>
+            </body>
+            </html>"
+            width="600"
+            height="150"
+            title="Charity information">
+        </iframe>
+
+        <hr>
+        <h2 id="contact">CONTACT US</h2>
+
+        <p>Email: foodrescue@example.com</p>
+
+        <p>Phone: 7598132786</p>
+
+        <a href="#home">BACK TO HOME</a>
+
+        <hr>
+
+        <h3>THANK YOU FOR SAVING FOOD!</h3>
+
+    </div>
+
+</body>
+</html>

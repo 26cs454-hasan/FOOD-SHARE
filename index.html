@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>FOOD RESCUE - Save Food, Save Lives</title>
+
+    <style>
+        body {
+            background-color: lavender;
+            margin: 0;
+            font-family: Arial;
+        }
+
+        #menuCheck {
+            display: none;
+        }
+
+        .menuButton {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            background-color: purple;
+            color: white;
+            padding: 12px 18px;
+            font-size: 22px;
+            cursor: pointer;
+            border-radius: 5px;
+            z-index: 1002;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100%;
+            background-color: white;
+            transform: translateX(-100%);
+            transition: 0.3s;
+            z-index: 1001;
+            text-align: left;
+        }
+
+        #menuCheck:checked ~ .sidebar {
+            transform: translateX(0);
+        }
+
+        .sidebar h2 {
+            background-color: purple;
+            color: white;
+            padding: 25px 15px;
+            margin: 0;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 18px;
+            text-decoration: none;
+            color: black;
+            font-size: 18px;
+            border-bottom: 1px solid lightgray;
+        }
+
+        .sidebar a:hover {
+            background-color: lavender;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+        }
+
+        #menuCheck:checked ~ .overlay {
+            display: block;
+        }
+
+        .content {
+            text-align: center;
+            padding: 20px;
+        }
+
+        table {
+            margin: auto;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: purple;
+            color: white;
+        }
+
+        td, th {
+            padding: 10px;
+        }
+
+        img {
+            max-width: 100%;
+            object-fit: cover;
+        }
+
+        .foodImage {
+            width: 120px;
+            height: 100px;
+        }
+
+        .mainImage {
+            width: 400px;
+            height: 250px;
+        }
+
+        .foodButton {
+            background: purple;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .foodButton:hover {
+            background: indigo;
+        }
+
+        .orderBox {
+            background: white;
+            padding: 15px;
+            margin: 10px auto;
+            max-width: 450px;
+            border-radius: 8px;
+        }
+
+        .sectionBox {
+            background: white;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 600px;
+            border-radius: 8px;
+        }
+
+        input {
+            width: 50px;
+            padding: 5px;
+        }
+
+        @media (max-width: 650px) {
+            table {
+                font-size: 12px;
+            }
+
+            td, th {
+                padding: 5px;
+            }
+
+            .foodImage {
+                width: 70px;
+                height: 65px;
+            }
+
+            .mainImage {
+                width: 90%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <input type="checkbox" id="menuCheck">
+
+    <label for="menuCheck" class="menuButton">
+        ☰
+    </label>
+
+
+    <div class="sidebar">
+
+        <h2>FOOD RESCUE 🍽️</h2>
+
+        <a href="#home">🏠 HOME</a>
+
+        <a href="#food">🍕 BUY FOOD</a>
+
+        <a href="#myOrders">📦 MY ORDERS</a>
+
+        <a href="#charity">❤️ CHARITY</a>
+
+        <a href="#contact">📞 CONTACT US</a>
+
+        <a href="#" onclick="logout()">🚪 LOGOUT</a>
+
+    </div>
+
+    <label for="menuCheck" class="overlay"></label>
+
+
+    <div class="content">
+
+        <h1>FOOD RESCUE 🍽️</h1>
+
+        <h3>Save Food | Reduce Waste | Feed People</h3>
+
+        <hr>
+
+        <h2 id="home">WELCOME TO FOOD RESCUE!</h2>
+
+        <p>
+            Don't Waste Food! Someone Needs It.
+            <br>
+            Buy surplus restaurant food at affordable prices
+            and help us donate food to people in need.
+        </p>
+
+        <iframe
+            srcdoc="
+            <html>
+            <body bgcolor='white'>
+            <center>
+            <h2>OUR FOOD RESCUE MISSION</h2>
+            <p>We collect extra food from restaurants
+            and sell it at reduced prices.</p>
+            <p>The remaining eligible food is donated
+            to charities and needy people.</p>
+            </center>
+            </body>
+            </html>"
+            width="600"
+            height="180"
+            title="Mission">
+        </iframe>
+
+        <br><br>
+
+        <img src="charity.jpg"
+             class="mainImage"
+             alt="Food Rescue">
+
+        <hr>
+
+        <h2 id="food">AVAILABLE FOOD 🍕</h2>
+
+        <p>
+            Order surplus food at affordable prices!
+        </p>
+
+        <table border="2">
+
+            <tr>
+                <th>FOOD NAME</th>
+                <th>ORIGINAL PRICE</th>
+                <th>OFFER PRICE</th>
+                <th>REMAINING</th>
+                <th>ORDER</th>
+            </tr>
+
+            <tbody id="foodTable">
+            </tbody>
+
+        </table>
+
+        <hr>
+
+        <h2>FOOD ORDER INFORMATION</h2>
+
+        <iframe
+            srcdoc="
+            <html>
+            <body bgcolor='white'>
+            <center>
+            <h2>ORDER YOUR FAVOURITE FOOD!</h2>
+            <p>Select your favourite food from our available menu.</p>
+            <p>Enjoy affordable food and help reduce food waste.</p>
+            </center>
+            </body>
+            </html>"
+            width="600"
+            height="150"
+            title="Food ordering information">
+        </iframe>
+
+        <hr>
+
+        <h2 id="myOrders">📦 MY ORDERS</h2>
+
+        <div id="orderList"></div>
+
+        <hr>
+
+        <h2 id="charity">
+            HELP PEOPLE THROUGH CHARITY ❤️
+        </h2>
+
+        <p>
+            Your contribution can help provide food
+            to people who cannot afford it.
+        </p>
+
+        <img src="rescue.jpg"
+             width="300"
+             height="200">
+
+        <br><br>
+
+        <a href="https://example.com/charity"
+           target="_blank">
+            DONATE NOW
+        </a>
+
+        <br><br>
+
+        <iframe
+            srcdoc="
+            <html>
+            <body bgcolor='white'>
+            <center>
+            <h2>SHARE FOOD, SPREAD HAPPINESS!</h2>
+            <p>Your small contribution can make a big difference.</p>
+            <p>Let's work together to stop food waste.</p>
+            </center>
+            </body>
+            </html>"
+            width="600"
+            height="150"
+            title="Charity information">
+        </iframe>
+
+        <hr>
+
+        <h2 id="contact">CONTACT US</h2>
+
+        <p>Email: foodrescue@example.com</p>
+
+        <p>Phone: 7598132786</p>
+
+        <a href="#home">BACK TO HOME</a>
+
+        <hr>
+
+        <h3>THANK YOU FOR SAVING FOOD!</h3>
+
+    </div>
+
+    <script>
+        var SESSION_KEY = "foodRescueSession";
+        var FOOD_KEY = "foodRescueFood";
+        var ORDER_KEY = "foodRescueOrders";
+
+        var session = JSON.parse(
+            localStorage.getItem(SESSION_KEY) || "null"
+        );
+
+        if (!session || session.role !== "customer") {
+            window.location.href = "login.html";
+        }
+
+        if (!localStorage.getItem(FOOD_KEY)) {
+
+            var sampleFood = [
+                {
+                    id: 1,
+                    name: "Chicken Biryani",
+                    image: "biryani.jpg",
+                    originalPrice: 200,
+                    price: 50,
+                    quantity: 10,
+                    supplier: "Fresh Foods"
+                },
+                {
+                    id: 2,
+                    name: "Pizza",
+                    image: "pizza.jpg",
+                    originalPrice: 250,
+                    price: 65,
+                    quantity: 8,
+                    supplier: "Pizza Corner"
+                },
+                {
+                    id: 3,
+                    name: "Burger",
+                    image: "burger.jpg",
+                    originalPrice: 150,
+                    price: 40,
+                    quantity: 12,
+                    supplier: "Burger House"
+                }
+            ];
+
+            localStorage.setItem(
+                FOOD_KEY,
+                JSON.stringify(sampleFood)
+            );
+        }
+
+        function getFood() {
+            return JSON.parse(
+                localStorage.getItem(FOOD_KEY)
+            ) || [];
+        }
+
+        function getOrders() {
+            return JSON.parse(
+                localStorage.getItem(ORDER_KEY)
+            ) || [];
+        }
+
+        function displayFood() {
+
+            var foods = getFood();
+            var output = "";
+
+            foods.forEach(function(food) {
+
+                var originalPrice =
+                    food.originalPrice || food.price;
+
+                output += `
+                    <tr>
+
+                        <td>${food.name}</td>
+
+                        <td>₹${originalPrice}</td>
+
+                        <td>₹${food.price}</td>
+
+                        <td>${food.quantity}</td>
+
+                        <td>
+                            ${
+                                food.quantity > 0
+                                ? `
+                                    <input type="number"
+                                           id="qty${food.id}"
+                                           min="1"
+                                           max="${food.quantity}"
+                                           value="1">
+
+                                    <button class="foodButton"
+                                            onclick="placeOrder(${food.id})">
+                                        ORDER
+                                    </button>
+                                  `
+                                : "SOLD OUT"
+                            }
+                        </td>
+
+                    </tr>
+                `;
+            });
+
+            document.getElementById("foodTable").innerHTML =
+                output;
+        }
+
+        function placeOrder(id) {
+
+            var foods = getFood();
+
+            var food = foods.find(function(item) {
+                return item.id === id;
+            });
+
+            var quantity = Number(
+                document.getElementById("qty" + id).value
+            );
+
+            if (!food ||
+                quantity < 1 ||
+                quantity > food.quantity) {
+
+                alert("Please enter a valid quantity!");
+                return;
+            }
+
+            var total = quantity * food.price;
+
+            food.quantity -= quantity;
+
+            localStorage.setItem(
+                FOOD_KEY,
+                JSON.stringify(foods)
+            );
+
+            var orders = getOrders();
+
+            orders.push({
+                id: Date.now(),
+                foodName: food.name,
+                supplier: food.supplier,
+                customer: session.username,
+                quantity: quantity,
+                total: total,
+                status: "Placed"
+            });
+
+            localStorage.setItem(
+                ORDER_KEY,
+                JSON.stringify(orders)
+            );
+
+            alert(
+                "Order placed successfully!\n" +
+                "Food: " + food.name +
+                "\nQuantity: " + quantity +
+                "\nTotal: ₹" + total
+            );
+
+            displayFood();
+            displayOrders();
+        }
+
+        function displayOrders() {
+
+            var orders = getOrders();
+
+            var myOrders = orders.filter(function(order) {
+                return order.customer === session.username;
+            });
+
+            var output = "";
+
+            myOrders.forEach(function(order) {
+
+                output += `
+                    <div class="orderBox">
+
+                        <h3>${order.foodName}</h3>
+
+                        <p>Provider: ${order.supplier}</p>
+
+                        <p>Quantity: ${order.quantity}</p>
+
+                        <p>Total: ₹${order.total}</p>
+
+                        <p>Status: ${order.status}</p>
+
+                    </div>
+                `;
+            });
+
+            document.getElementById("orderList").innerHTML =
+                output || "<p>You have not placed any orders.</p>";
+        }
+
+        function logout() {
+            localStorage.removeItem(SESSION_KEY);
+            window.location.href = "login.html";
+        }
+
+        displayFood();
+        displayOrders();
+    </script>
+
+</body>
+</html>

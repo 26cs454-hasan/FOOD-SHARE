@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>FOOD RESCUE - Supplier</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: lavender;
+        }
+
+        header {
+            background: purple;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            background: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav a {
+            margin: 10px;
+            color: purple;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .welcome {
+            text-align: center;
+            padding: 20px;
+        }
+
+        button {
+            background: purple;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: indigo;
+        }
+
+        .formBox {
+            background: white;
+            max-width: 450px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px gray;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            margin-top: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .section {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            max-width: 450px;
+            margin: 15px auto;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px gray;
+        }
+
+        footer {
+            background: purple;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>FOOD RESCUE 🍽️</h1>
+    <h3>Supplier Dashboard</h3>
+</header>
+
+<nav>
+    <a href="#home">HOME</a>
+    <a href="#myFood">MY FOOD</a>
+    <a href="#myOrders">ORDERS</a>
+    <a href="#" onclick="logout()">LOGOUT</a>
+</nav>
+
+<div class="welcome" id="home">
+    <h2 id="welcomeText">Welcome, Supplier!</h2>
+    <p>Provide surplus food and help reduce food waste.</p>
+
+    <button onclick="showForm()">
+        + Provide Food
+    </button>
+</div>
+
+<!-- PROVIDE FOOD FORM -->
+
+<div class="formBox hidden" id="foodForm">
+
+    <h2>Provide Surplus Food</h2>
+
+    <form id="provideForm">
+
+        <label>Food Name</label>
+        <input type="text" id="foodName"
+            placeholder="Example: Chicken Biryani" required>
+
+        <label>Food Category</label>
+        <select id="foodCategory" required>
+            <option value="">Select Category</option>
+            <option>Rice and Meals</option>
+            <option>Fast Food</option>
+            <option>Snacks</option>
+            <option>Bakery</option>
+            <option>Other</option>
+        </select>
+
+        <label>Food Emoji</label>
+        <select id="foodEmoji">
+            <option value="🍛">🍛 Biryani / Meals</option>
+            <option value="🍕">🍕 Pizza</option>
+            <option value="🍔">🍔 Burger</option>
+            <option value="🥪">🥪 Sandwich</option>
+            <option value="🍰">🍰 Cake</option>
+            <option value="🍱">🍱 Other Food</option>
+        </select>
+
+        <label>Available Quantity (plates)</label>
+        <input type="number" id="foodQuantity"
+            min="1" value="10" required>
+
+        <label>Price per Plate (₹)</label>
+        <input type="number" id="foodPrice"
+            min="0" value="50" required>
+
+        <label>Food Expiry / Best Before</label>
+        <input type="datetime-local" id="foodExpiry" required>
+
+        <label>Pickup Location</label>
+        <input type="text" id="foodLocation"
+            placeholder="Example: Near College Gate" required>
+
+        <label>Contact Number</label>
+        <input type="tel" id="foodContact"
+            placeholder="Enter contact number" required>
+
+        <br><br>
+
+        <button type="submit">Add Food</button>
+
+        <button type="button" onclick="hideForm()">
+            Cancel
+        </button>
+
+    </form>
+</div>
+
+<!-- MY FOOD -->
+
+<div class="section" id="myFood">
+    <h2>🍱 My Provided Food</h2>
+    <div id="foodList"></div>
+</div>
+
+<!-- ORDERS -->
+
+<div class="section" id="myOrders">
+    <h2>📦 Customer Orders</h2>
+    <div id="orderList"></div>
+</div>
+
+<footer>
+    <p>FOOD RESCUE - Save Food, Save Lives</p>
+</footer>
+
+<script>
+    var SESSION_KEY = "foodRescueSession";
+    var FOOD_KEY = "foodRescueFood";
+    var ORDER_KEY = "foodRescueOrders";
+
+    // Check supplier login
+    var session = JSON.parse(
+        localStorage.getItem(SESSION_KEY) || "null"
+    );
+
+    if (!session || session.role !== "supplier") {
+        window.location.href = "login.html";
+    }
+
+    document.getElementById("welcomeText").textContent =
+        "Welcome, " + (session ? session.username : "Supplier") + "!";
+
+    function getFood() {
+        return JSON.parse(localStorage.getItem(FOOD_KEY)) || [];
+    }
+
+    function getOrders() {
+        return JSON.parse(localStorage.getItem(ORDER_KEY)) || [];
+    }
+
+    function showForm() {
+        document.getElementById("foodForm").classList.remove("hidden");
+    }
+
+    function hideForm() {
+        document.getElementById("foodForm").classList.add("hidden");
+    }
+
+    // Add food to the website
+    document.getElementById("provideForm").addEventListener(
+        "submit",
+        function(event) {
+
+            event.preventDefault();
+
+            var food = {
+                id: Date.now(),
+                name: document.getElementById("foodName").value,
+                category: document.getElementById("foodCategory").value,
+                emoji: document.getElementById("foodEmoji").value,
+                quantity: Number(
+                    document.getElementById("foodQuantity").value
+                ),
+                price: Number(
+                    document.getElementById("foodPrice").value
+                ),
+                expiry: document.getElementById("foodExpiry").value,
+                location: document.getElementById("foodLocation").value,
+                contact: document.getElementById("foodContact").value,
+                supplier: session.username
+            };
+
+            if (food.quantity <= 0 || food.price < 0) {
+                alert("Please enter valid food quantity and price.");
+                return;
+            }
+
+            var foods = getFood();
+
+            foods.push(food);
+
+            localStorage.setItem(
+                FOOD_KEY,
+                JSON.stringify(foods)
+            );
+
+            alert("Food provided successfully!");
+
+            document.getElementById("provideForm").reset();
+
+            hideForm();
+            displayFood();
+        }
+    );
+
+    // Display food provided by this supplier
+    function displayFood() {
+        var foods = getFood();
+
+        var myFood = foods.filter(function(food) {
+            return food.supplier === session.username;
+        });
+
+        var output = "";
+
+        myFood.forEach(function(food) {
+            output += `
+                <div class="card">
+                    <h3>${food.emoji} ${food.name}</h3>
+
+                    <p>Category: ${food.category || "Food"}</p>
+
+                    <p>Remaining: ${food.quantity} plates</p>
+
+                    <p>Price: ₹${food.price} per plate</p>
+
+                    <p>Best Before: ${food.expiry || "Not specified"}</p>
+
+                    <p>Pickup: ${food.location || "Not specified"}</p>
+
+                    <p>Contact: ${food.contact || "Not specified"}</p>
+                </div>
+            `;
+        });
+
+        document.getElementById("foodList").innerHTML =
+            output || "<p>You have not provided any food yet.</p>";
+    }
+
+    // Display orders placed for this supplier's food
+    function displayOrders() {
+        var orders = getOrders();
+
+        var myOrders = orders.filter(function(order) {
+            return order.supplier === session.username;
+        });
+
+        var output = "";
+
+        myOrders.forEach(function(order) {
+            output += `
+                <div class="card">
+                    <h3>${order.foodName}</h3>
+
+                    <p>Customer: ${order.customer}</p>
+
+                    <p>Quantity: ${order.quantity} plates</p>
+
+                    <p>Total Amount: ₹${order.total}</p>
+
+                    <p>Status: ${order.status}</p>
+                </div>
+            `;
+        });
+
+        document.getElementById("orderList").innerHTML =
+            output || "<p>No customer orders yet.</p>";
+    }
+
+    function logout() {
+        localStorage.removeItem(SESSION_KEY);
+        window.location.href = "login.html";
+    }
+
+    displayFood();
+    displayOrders();
+</script>
+
+</body>
+</html>
